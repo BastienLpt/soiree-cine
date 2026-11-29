@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soirée ciné : choisis ton film</title>
+<link rel="preconnect" href="https://image.tmdb.org">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf3ef,#1a0b0e);--ink:light-dark(#2a1015,#fbeee9);--muted:light-dark(#6e4a50,#c9a9ae);
+--velvet:light-dark(#8e1120,#6d0c18);--ticket:light-dark(#ffffff,#2a1418);--line:light-dark(#efd9d3,#45252b);
+--pop:#ffc93c;--soft:light-dark(#f6ebe7,#221114);--accent:light-dark(#b0152a,#ff8a96)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.demo{background:var(--pop);color:#2a1015;font-weight:700;font-size:14px;text-align:center;padding:8px 16px}
+.demo:empty{display:none}
+.band{padding:clamp(22px,4vw,44px) max(5vw,16px)}
+.hero{background:var(--velvet);color:#fff5ec;position:relative}
+.hero::after{content:"";position:absolute;inset:auto 0 -1px 0;height:14px;background:radial-gradient(circle at 7px 14px,var(--bg) 6px,transparent 7px) 0 0/14px 14px repeat-x}
+.bulbs{display:flex;gap:14px;margin-bottom:14px}.bulbs i{width:10px;height:10px;border-radius:50%;background:var(--pop);box-shadow:0 0 10px var(--pop);animation:blink 2.4s infinite}
+.bulbs i:nth-child(even){animation-delay:1.2s}
+@keyframes blink{50%{opacity:.45}}
+h1{font:400 clamp(38px,7vw,64px)/1.02 Anton,Impact,sans-serif;margin:0;text-wrap:balance}
+.sub{margin:10px 0 0;max-width:62ch;color:#ffe2d8}
+.rules{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+.rules span{background:rgba(255,255,255,.14);border-radius:99px;padding:6px 14px;font-size:14px;font-weight:600}
+.rules button{background:none;border:0;color:#fff5ec;text-decoration:underline;font-weight:700;min-height:40px;padding:0 6px}
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px max(5vw,16px);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.search{flex:1 1 260px;display:flex;align-items:center;gap:8px;background:var(--ticket);border:1.5px solid var(--line);border-radius:12px;padding:0 12px;min-height:46px}
+.search:focus-within{border-color:var(--accent)}
+.search input{flex:1;border:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;outline:0;min-height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;cursor:pointer}
+.chip{min-height:40px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--ticket);color:var(--ink);font-weight:600}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--pop);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:16px;padding:18px max(5vw,16px) 30px;max-width:1300px;margin:0 auto}
+.t{background:var(--ticket);border-radius:14px;border:1.5px solid var(--line);display:flex;flex-direction:column;overflow:hidden;transition:transform .15s}
+.t:hover{transform:translateY(-2px)}
+.poster{position:relative;aspect-ratio:2/3;max-height:340px;overflow:hidden;display:flex;align-items:flex-end;padding:14px 16px;color:#fff}
+.poster svg{position:absolute;inset:0;width:100%;height:100%}
+.poster b{position:relative;font:400 30px/1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.5px;text-shadow:0 2px 10px rgba(0,0,0,.35);text-wrap:balance}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}
+.poster img.on{opacity:1}
+.t .top{padding:14px 16px 12px;display:flex;flex-direction:column;gap:5px;flex:1}
+.meta{font-size:13px;color:var(--muted);font-weight:600}
+.t h3{margin:0;font:400 24px/1.1 Anton,Impact,sans-serif;letter-spacing:.2px}
+.univ{font-size:13px;font-weight:700;color:var(--accent);background:var(--soft);border-radius:8px;padding:4px 8px;align-self:flex-start}
+.chars{font-size:14px;color:var(--muted)}
+.stub{border-top:2px dashed var(--line);padding:10px 16px 14px;display:flex;justify-content:flex-end;position:relative}
+.stub::before,.stub::after{content:"";position:absolute;top:-10px;width:18px;height:18px;border-radius:50%;background:var(--bg);border:1.5px solid var(--line)}
+.stub::before{left:-10px}.stub::after{right:-10px}
+.take{min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--velvet);color:#fff;font-weight:800}
+.take:hover{filter:brightness(1.15)}.take:disabled{opacity:.5;cursor:default}
+.ghost{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid currentColor;background:transparent;color:inherit;font-weight:700}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 10px}
+.mine{max-width:640px;margin:22px auto 0;padding:0 16px}
+.tk{display:grid;grid-template-columns:1fr 120px;background:var(--pop);color:#2a1015;border-radius:16px;position:relative;box-shadow:0 14px 30px rgba(80,10,20,.25);animation:pop .5s ease-out}
+@keyframes pop{from{transform:scale(.92) rotate(-2deg);opacity:0}}
+.tk .main{padding:20px 22px;display:flex;flex-direction:column;gap:6px;border-right:2px dashed rgba(42,16,21,.35)}
+.tk .lbl{font-size:13px;font-weight:800;opacity:.75}
+.tk .film{font:400 clamp(30px,6vw,42px)/1.02 Anton,Impact,sans-serif}
+.tk .who{font-size:16px;font-weight:600}
+.tk .side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px;text-align:center}
+.tk .code{font:400 26px/1 Anton,Impact,sans-serif;letter-spacing:1px}
+.tk .side small{font-size:12px;font-weight:700;opacity:.75}
+.tk::before,.tk::after{content:"";position:absolute;right:110px;width:20px;height:20px;border-radius:50%;background:var(--bg)}
+.tk::before{top:-10px}.tk::after{bottom:-10px}
+.tkrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:12px;color:var(--muted);font-size:14px}
+dialog{border:0;border-radius:18px;padding:0;width:min(440px,92vw);background:var(--ticket);color:var(--ink)}
+dialog::backdrop{background:rgba(20,5,8,.6)}
+dialog form{padding:22px;display:flex;flex-direction:column;gap:12px}
+dialog h2{margin:0;font:400 30px/1.05 Anton,Impact,sans-serif}
+dialog p{margin:0;color:var(--muted);font-size:15px}
+label{font-weight:700;font-size:15px;display:flex;flex-direction:column;gap:6px}
+.field{font:inherit;font-size:16px;min-height:46px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
+.persos{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;margin:0 -2px;scrollbar-width:thin}
+.persos button{flex:none;scroll-snap-align:start;min-height:40px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;white-space:nowrap}
+.persos button[aria-pressed=true]{background:var(--velvet);border-color:var(--velvet);color:#fff}
+.plbl{font-weight:700;font-size:15px}
+.row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.err{color:var(--accent);font-weight:700;font-size:14px}.err:empty{display:none}
+footer{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;padding:10px 16px 34px;color:var(--muted);font-size:13px;text-align:center}
+footer img{height:14px}
+@media(max-width:480px){.tk{grid-template-columns:1fr 96px}.tk::before,.tk::after{right:86px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="demo" id="demo"></div>
+<header class="hero band">
+  <div class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <h1>Soirée ciné : choisis ton film</h1>
+  <p class="sub">Choisis un film, et viens déguisé en un de ses personnages. Quand tu prends un film, il disparaît de la liste pour les autres.</p>
+  <div class="rules"><span>Un film par personne</span><span>Personne ne voit ton choix</span><span>Garde ton ticket</span><button id="haveCode">J'ai déjà un code</button></div>
+</header>
+<div id="mine" class="mine" hidden></div>
+<div class="tools">
+  <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+  <input id="q" type="search" placeholder="Rechercher un film ou un perso" aria-label="Rechercher un film ou un personnage"></div>
+  <div class="chips" id="chips" role="group" aria-label="Filtrer par genre"></div>
+</div>
+<main class="grid" id="grid" aria-live="polite"></main>
+<footer><a href="https://www.themoviedb.org" rel="noopener"><img src="tmdb.svg" alt="TMDB" onerror="this.remove()"></a><span>Affiches : ce site utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB.</span></footer>
+
+<dialog id="dlg"><form id="f" method="dialog">
+  <h2 id="dt">Film</h2>
+  <p id="du"></p>
+  <label>Ton prénom (il reste sur ton téléphone, il ne nous est pas envoyé)<input class="field" id="nm" autocomplete="given-name" maxlength="40" required></label>
+  <span class="plbl" id="plbl">Ton perso : choisis-en un ou écris le tien</span>
+  <div class="persos" id="persos" role="group" aria-labelledby="plbl"></div>
+  <input class="field" id="ps" maxlength="60" placeholder="Ou écris ton perso" aria-label="Ton perso">
+  <p class="err" id="er"></p>
+  <div class="row"><button type="button" class="ghost" id="cx">Annuler</button><button class="take" id="ok">Je prends ce film</button></div>
+</form></dialog>
+
+<dialog id="dlg2"><form method="dialog" id="f2">
+  <h2>Changer de film ?</h2>
+  <p>Ton film actuel redeviendra disponible pour les autres, et tu pourras en choisir un nouveau.</p>
+  <p class="err" id="er2"></p>
+  <div class="row"><button type="button" class="ghost" id="cx2">Garder mon film</button><button class="take" id="ok2">Oui, je change</button></div>
+</form></dialog>
+
+<dialog id="dlg3"><form method="dialog" id="f3">
+  <h2>Retrouver mon ticket</h2>
+  <p>Tape le code de ton ticket, par exemple K7P-3FQ.</p>
+  <label>Code<input class="field" id="cd" maxlength="7" autocomplete="off" autocapitalize="characters" required></label>
+  <label>Ton prénom<input class="field" id="nm3" maxlength="40" autocomplete="given-name"></label>
+  <p class="err" id="er3"></p>
+  <div class="row"><button type="button" class="ghost" id="cx3">Annuler</button><button class="take" id="ok3">Retrouver</button></div>
+</form></dialog>
+
+<script>
+/* ====== À REMPLIR (voir le guide) ====== */
+const CONFIG = {
+  SUPABASE_URL: "https://qkrbdgpzaghsjmhxdrmd.supabase.co",   // ex. https://abcdefgh.supabase.co
+  SUPABASE_KEY: "sb_publishable_JlR8meuZRtDxBybAGXoDZQ_WIRT-pjV",   // la clé publique "anon" ou "publishable"
+  TMDB_KEY: "3f68d8020c0398ddc6a5ab858c19f69f"        // la clé API TMDB (v3)
+};
+/* ======================================= */
+{
+const F=[
+["toy-story","Toy Story","Animation","Woody, Buzz l'Éclair, Jessie, Rex, M. Patate","Tous les Toy Story et Buzz l'Éclair","Toy Story",1995],
+["moi-moche","Moi, moche et méchant","Animation","Gru, un Minion, Agnès, Margo, Lucy","Tous les films et Les Minions","Despicable Me",2010],
+["roi-lion","Le Roi lion","Animation","Simba, Nala, Timon, Pumbaa, Scar, Rafiki","Tous les Roi lion et Mufasa","The Lion King",1994],
+["shrek","Shrek","Animation","Shrek, Fiona, l'Âne, le Chat potté, Lord Farquaad","Tous les Shrek et Le Chat potté","Shrek",2001],
+["nemo","Le Monde de Nemo","Animation","Nemo, Marin, Dory, Crush la tortue","Nemo et Le Monde de Dory","Finding Nemo",2003],
+["reine-neiges","La Reine des neiges","Animation","Elsa, Anna, Olaf, Kristoff, Sven","Les deux films","Frozen",2013],
+["indestructibles","Les Indestructibles","Animation","M. Indestructible, Elastigirl, Edna, Frozone","Les deux films","The Incredibles",2004],
+["ratatouille","Ratatouille","Animation","Rémy, Linguini, Colette, Anton Ego","","Ratatouille",2007],
+["monstres","Monstres & Cie","Animation","Sulli, Bob, Bouh, Célia","Monstres & Cie et Monstres Academy","Monsters, Inc.",2001],
+["aladdin","Aladdin","Animation","Aladdin, Jasmine, le Génie, Jafar, Abu","Le dessin animé et le film","Aladdin",1992],
+["belle-bete","La Belle et la Bête","Animation","Belle, la Bête, Gaston, Lumière, Big Ben","Le dessin animé et le film","Beauty and the Beast",1991],
+["vice-versa","Vice-versa","Animation","Joie, Tristesse, Colère, Dégoût, Peur, Anxiété","Les deux films","Inside Out",2015],
+["coco","Coco","Animation","Miguel, Héctor, Mamá Coco, Ernesto de la Cruz","","Coco",2017],
+["cars","Cars","Animation","Flash McQueen, Martin, Sally","Tous les Cars et Planes","Cars",2006],
+["madagascar","Madagascar","Animation","Alex, Marty, Gloria, Melman, le roi Julian","Tous les films et Les Pingouins de Madagascar","Madagascar",2005],
+["age-glace","L'Âge de glace","Animation","Manny, Sid, Diego, Scrat","Tous les films","Ice Age",2002],
+["la-haut","Là-haut","Animation","Carl, Russell, Doug le chien","","Up",2009],
+["kung-fu-panda","Kung Fu Panda","Animation","Po, Tigresse, Maître Shifu, Oogway","Tous les films","Kung Fu Panda",2008],
+["zootopie","Zootopie","Animation","Judy Hopps, Nick Wilde, Flash le paresseux","Les deux films","Zootopia",2016],
+["chihiro","Le Voyage de Chihiro","Animation","Chihiro, Haku, le Sans-Visage, Yubaba","","Spirited Away",2001],
+["mulan","Mulan","Animation","Mulan, Mushu, Shang","Le dessin animé et le film","Mulan",1998],
+["petite-sirene","La Petite Sirène","Animation","Ariel, Ursula, Sébastien, Polochon, le prince Éric","Le dessin animé et le film","The Little Mermaid",1989],
+["hercule","Hercule","Animation","Hercule, Megara, Hadès, Phil, Pégase","","Hercules",1997],
+["peter-pan","Peter Pan","Animation","Peter Pan, Wendy, Fée Clochette, Capitaine Crochet","Peter Pan, Hook et La Fée Clochette","Peter Pan",1953],
+["grinch","Le Grinch","Animation","Le Grinch, Cindy Lou, Max le chien","Le film et le dessin animé","The Grinch",2018],
+["livre-jungle","Le Livre de la jungle","Animation","Mowgli, Baloo, Bagheera, Shere Khan, Kaa, le roi Louie","Le dessin animé et le film","The Jungle Book",1967],
+["schtroumpfs","Les Schtroumpfs","Animation","Grand Schtroumpf, la Schtroumpfette, Gargamel, Azraël","Tous les films","The Smurfs",2011],
+["harry-potter","Harry Potter","Fantastique","Harry, Hermione, Ron, Dumbledore, Voldemort, Luna","Tous les Harry Potter et Les Animaux fantastiques","Harry Potter and the Philosopher's Stone",2001],
+["seigneur-anneaux","Le Seigneur des anneaux","Fantastique","Frodon, Gandalf, Legolas, Aragorn, Gollum, Arwen","Tous les films et Le Hobbit","The Lord of the Rings: The Fellowship of the Ring",2001],
+["pirates","Pirates des Caraïbes","Fantastique","Jack Sparrow, Elizabeth Swann, Barbossa, Davy Jones","Tous les films","Pirates of the Caribbean: The Curse of the Black Pearl",2003],
+["charlie","Charlie et la chocolaterie","Fantastique","Willy Wonka, Charlie, un Oompa Loompa, Veruca","Charlie et la chocolaterie et Wonka","Charlie and the Chocolate Factory",2005],
+["alice","Alice au pays des merveilles","Fantastique","Alice, le Chapelier fou, la Reine rouge, le Lapin blanc","Le dessin animé et les films","Alice in Wonderland",2010],
+["narnia","Le Monde de Narnia","Fantastique","Lucy, Aslan, la Sorcière blanche, M. Tumnus","Tous les films","The Chronicles of Narnia: The Lion, the Witch and the Wardrobe",2005],
+["mary-poppins","Mary Poppins","Fantastique","Mary Poppins, Bert le ramoneur","Les deux films","Mary Poppins",1964],
+["beetlejuice","Beetlejuice","Fantastique","Beetlejuice, Lydia Deetz","Les deux films","Beetlejuice",1988],
+["edward","Edward aux mains d'argent","Fantastique","Edward, Kim","","Edward Scissorhands",1990],
+["oz","Le Magicien d'Oz","Fantastique","Dorothy, l'Épouvantail, le Lion, l'Homme de fer, Elphaba","Le Magicien d'Oz et Wicked","The Wizard of Oz",1939],
+["nuit-musee","La Nuit au musée","Fantastique","Larry le gardien, Teddy Roosevelt, Attila, le T-rex, Ahkmenrah","Tous les films","Night at the Museum",2006],
+["cruella","Cruella","Fantastique","Cruella, Jasper, Horace, un dalmatien","Cruella et Les 101 Dalmatiens","Cruella",2021],
+["matrix","Matrix","SF & action","Neo, Trinity, Morpheus, l'agent Smith","Tous les films","The Matrix",1999],
+["star-wars","Star Wars","SF & action","Luke, Leia, Han Solo, Dark Vador, Chewbacca, Yoda, un stormtrooper","Tous les films et séries Star Wars","Star Wars",1977],
+["retour-futur","Retour vers le futur","SF & action","Marty McFly, Doc Brown, Biff","Toute la trilogie","Back to the Future",1985],
+["hunger-games","Hunger Games","SF & action","Katniss, Peeta, Effie Trinket, Haymitch","Tous les films","The Hunger Games",2012],
+["avatar","Avatar","SF & action","Jake Sully, Neytiri","Tous les films","Avatar",2009],
+["men-in-black","Men in Black","SF & action","Agent J, Agent K, un alien","Tous les films","Men in Black",1997],
+["ghostbusters","SOS Fantômes","SF & action","Un chasseur de fantômes, le bonhomme Chamallow, Bouffe-tout","Tous les films","Ghostbusters",1984],
+["et","E.T. l'extra-terrestre","SF & action","Elliott, E.T.","","E.T. the Extra-Terrestrial",1982],
+["marvel","Marvel","SF & action","Iron Man, Thor, Captain America, Black Widow, Hulk, Spider-Man, Deadpool, Loki","Tout l'univers : Avengers, Spider-Man, X-Men, Les Gardiens de la Galaxie, Deadpool…","The Avengers",2012],
+["dc","DC","SF & action","Batman, le Joker, Superman, Wonder Woman, Flash, Harley Quinn, Aquaman, Catwoman","Tout l'univers : Batman, Superman, Wonder Woman, Flash, Joker, Suicide Squad…","Justice League",2017],
+["indiana-jones","Indiana Jones","SF & action","Indiana Jones, Marion","Tous les films","Raiders of the Lost Ark",1981],
+["james-bond","James Bond","SF & action","James Bond, une James Bond girl, un méchant de Bond","Tous les films","Casino Royale",2006],
+["dune","Dune","SF & action","Paul Atréides, Chani, Lady Jessica, le baron Harkonnen","Tous les films","Dune",2021],
+["cinquieme-element","Le Cinquième Élément","SF & action","Leeloo, Korben Dallas, Ruby Rhod, la Diva","","The Fifth Element",1997],
+["odyssee","L'Odyssée","SF & action","Ulysse, Pénélope, Athéna, le Cyclope, une sirène","","The Odyssey",2026],
+["rocky","Rocky","SF & action","Rocky Balboa, Apollo Creed, Adrian, Ivan Drago","Tous les Rocky et Creed","Rocky",1976],
+["kill-bill","Kill Bill","Culte & comédie","La Mariée, O-Ren Ishii, Gogo Yubari","Les deux volumes","Kill Bill: Vol. 1",2003],
+["pulp-fiction","Pulp Fiction","Culte & comédie","Mia Wallace, Vincent Vega, Jules","","Pulp Fiction",1994],
+["grease","Grease","Culte & comédie","Danny, Sandy, les Pink Ladies, les T-Birds","","Grease",1978],
+["titanic","Titanic","Culte & comédie","Jack, Rose, l'iceberg","","Titanic",1997],
+["mamma-mia","Mamma Mia!","Culte & comédie","Donna, Sophie, les Dynamos","Les deux films","Mamma Mia!",2008],
+["barbie","Barbie","Culte & comédie","Barbie, Ken","","Barbie",2023],
+["top-gun","Top Gun","Culte & comédie","Maverick, Goose, Iceman, Rooster","Les deux films","Top Gun",1986],
+["prada","Le Diable s'habille en Prada","Culte & comédie","Miranda Priestly, Andy, Emily","Les deux films","The Devil Wears Prada",2006],
+["mean-girls","Mean Girls","Culte & comédie","Regina George, Cady, Gretchen, Karen","","Mean Girls",2004],
+["bronzes","Les Bronzés","Culte & comédie","Jean-Claude Dusse, Gigi, Popeye, Jérôme","Tous les Bronzés","Les Bronzés font du ski",1979],
+["oss-117","OSS 117","Culte & comédie","Hubert Bonisseur de La Bath, Larmina","Tous les films","OSS 117: Cairo, Nest of Spies",2006],
+["visiteurs","Les Visiteurs","Culte & comédie","Godefroy de Montmirail, Jacquouille la Fripouille","Tous les films","Les Visiteurs",1993],
+["asterix","Astérix et Obélix","Culte & comédie","Astérix, Obélix, Cléopâtre, Panoramix, Numérobis","Tous les films et dessins animés","Asterix & Obelix: Mission Cleopatra",2002],
+["baywatch","Baywatch","Culte & comédie","Un sauveteur en maillot rouge avec sa bouée","Le film et la série Alerte à Malibu","Baywatch",2017],
+["very-bad-trip","Very Bad Trip","Culte & comédie","Phil, Stu, Alan, Mr Chow, le bébé","Tous les films","The Hangover",2009],
+["loup-wall-street","Le Loup de Wall Street","Culte & comédie","Jordan Belfort, Donnie, Naomi","","The Wolf of Wall Street",2013],
+["scarface","Scarface","Culte & comédie","Tony Montana, Elvira, Manny","","Scarface",1983],
+["sister-act","Sister Act","Culte & comédie","Deloris, une sœur de la chorale, la Mère supérieure","Les deux films","Sister Act",1992],
+["parrain","Le Parrain","Culte & comédie","Vito Corleone, Michael Corleone, Kay","Toute la trilogie","The Godfather",1972],
+["fight-club","Fight Club","Culte & comédie","Tyler Durden, le narrateur, Marla Singer","","Fight Club",1999]
+].map(([id,t,g,c,u,q,y])=>({id,t,g,c,u,q,y}));
+const G=["Tous","Animation","Fantastique","SF & action","Culte & comédie"];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const LIVE=!!(CONFIG.SUPABASE_URL&&CONFIG.SUPABASE_KEY);
+let taken=new Set(), mine=ls.get("cine-ticket"), filter="Tous", current=null, posters={};
+try{posters=JSON.parse(sessionStorage.getItem("cine-posters")||"{}")}catch(e){}
+
+/* ---- base de données (Supabase) ---- */
+async function rpc(fn,body){
+  if(!LIVE)return demo(fn,body);
+  const h={"apikey":CONFIG.SUPABASE_KEY,"Content-Type":"application/json"};
+  if(CONFIG.SUPABASE_KEY.startsWith("eyJ"))h.Authorization="Bearer "+CONFIG.SUPABASE_KEY;
+  const r=await fetch(CONFIG.SUPABASE_URL.replace(/\/$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:h,body:JSON.stringify(body||{})});
+  if(!r.ok)throw new Error("rpc "+r.status);
+  return r.json();
+}
+function demo(fn,b){ // mode test sans base : tout reste dans ce navigateur
+  const d=ls.get("cine-demo")||{};const save=()=>ls.set("cine-demo",d);
+  if(fn==="taken_films")return Object.keys(d);
+  if(fn==="claim_film"){if(d[b.p_film])return false;d[b.p_film]=b.p_code;save();return true}
+  if(fn==="find_film")return Object.keys(d).find(k=>d[k]===b.p_code)||null;
+  if(fn==="release_film"){const k=Object.keys(d).find(k=>d[k]===b.p_code);if(k){delete d[k];save()}return k||null}
+}
+async function refresh(){
+  try{const list=await rpc("taken_films");const n=new Set(list.map(x=>typeof x==="string"?x:x.taken_films));const same=n.size===taken.size&&[...n].every(x=>taken.has(x));taken=n;if(!same)render()}catch(e){}
+}
+
+/* ---- affiches TMDB ---- */
+const PAL={"Animation":[["#ff6b35","#ffc93c"],["#2ec4b6","#3a86ff"],["#ff4f8b","#ffb3c6"],["#8338ec","#ff006e"]],
+"Fantastique":[["#3c1053","#ad5389"],["#134e5e","#71b280"],["#2b1055","#7597de"],["#5f0a87","#a4508b"]],
+"SF & action":[["#0f2027","#2c5364"],["#000428","#004e92"],["#232526","#c0392b"],["#141e30","#e67e22"]],
+"Culte & comédie":[["#b31217","#e52d27"],["#c79081","#dfa579"],["#e65c00","#f9d423"],["#1d2b64","#f8cdda"]]};
+const hash=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
+function drawn(f){const h=hash(f.id),[a,b]=PAL[f.g][h%4],id="g"+f.id;
+  return `<svg viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="200" height="300" fill="url(#${id})"/><g fill="#fff" opacity=".15">${[0,1,2,3,4,5].map(i=>`<circle cx="${(h>>i)%200}" cy="${(h>>(i+5))%300}" r="${10+((h>>i)%30)}"/>`).join("")}</g><rect y="200" width="200" height="100" fill="#000" opacity=".2"/></svg>`}
+const io="IntersectionObserver" in window?new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);loadPoster(e.target)}},{rootMargin:"300px"}):null;
+async function loadPoster(el){
+  if(!CONFIG.TMDB_KEY)return;
+  const f=F.find(x=>x.id===el.dataset.id);if(!f)return;
+  let p=posters[f.id];
+  if(p===undefined){
+    try{const u=`https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(CONFIG.TMDB_KEY)}&language=fr-FR&query=${encodeURIComponent(f.q)}&year=${f.y}`;
+      const j=await (await fetch(u)).json();p=(j.results&&j.results[0]&&j.results[0].poster_path)||null;
+      posters[f.id]=p;try{sessionStorage.setItem("cine-posters",JSON.stringify(posters))}catch(e){}}catch(e){return}
+  }
+  if(typeof p!=="string"||!/^\/[\w.-]+$/.test(p))return;
+  const img=new Image();img.alt="Affiche de "+f.t;img.loading="lazy";
+  img.onload=()=>img.classList.add("on");img.src="https://image.tmdb.org/t/p/w342"+p;el.appendChild(img);
+}
+
+/* ---- interface ---- */
+const newCode=()=>{const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(6);crypto.getRandomValues(r);let s="";for(const x of r)s+=a[x%a.length];return s.slice(0,3)+"-"+s.slice(3)};
+$("#demo").textContent=LIVE?"":"Mode test : la base n'est pas encore branchée, les choix restent sur cet appareil.";
+$("#chips").innerHTML=G.map(g=>`<button class="chip" aria-pressed="${g===filter}" data-g="${esc(g)}">${esc(g)}</button>`).join("");
+$("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;filter=b.dataset.g;
+  document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b));render()});
+$("#q").addEventListener("input",render);
+
+function renderMine(){
+  const box=$("#mine");
+  if(!mine){box.hidden=true;box.innerHTML="";return}
+  box.hidden=false;
+  box.innerHTML=`<div class="tk" role="region" aria-label="Ton ticket"><div class="main"><span class="lbl">Ton ticket pour la soirée</span><span class="film">${esc(mine.t)}</span>
+  <span class="who">${esc(mine.name||"Toi")}${mine.perso?" en "+esc(mine.perso):", perso à choisir"}</span></div>
+  <div class="side"><small>Code</small><span class="code">${esc(mine.code)}</span><small>Admit one</small></div></div>
+  <div class="tkrow"><span>Fais une capture de ton ticket. Avec le code, tu le retrouves sur n'importe quel appareil.</span><button class="ghost" id="chg">Changer de film</button></div>`;
+  $("#chg").onclick=()=>{$("#er2").textContent="";$("#dlg2").showModal()};
+}
+function render(){
+  renderMine();
+  const q=norm($("#q").value.trim());
+  const list=F.filter(f=>!taken.has(f.id)&&(filter==="Tous"||f.g===filter)&&(!q||norm(f.t+" "+f.c+" "+f.u).includes(q)));
+  $("#grid").innerHTML=list.length?list.map(f=>`<article class="t"><div class="poster" data-id="${esc(f.id)}">${drawn(f)}<b>${esc(f.t)}</b></div>
+    <div class="top"><span class="meta">${esc(f.g)}</span><h3>${esc(f.t)}</h3>${f.u?`<span class="univ">${esc(f.u)}</span>`:""}<span class="chars">Persos : ${esc(f.c)}</span></div>
+    <div class="stub"><button class="take" data-take="${esc(f.id)}" ${mine?"disabled":""}>${mine?"Tu as déjà ton film":"Je prends"}</button></div></article>`).join("")
+    :`<p class="empty">Aucun film dispo ne correspond. Essaie un autre mot ou un autre genre.</p>`;
+  document.querySelectorAll(".poster").forEach(el=>io?io.observe(el):loadPoster(el));
+}
+$("#grid").addEventListener("click",e=>{const b=e.target.closest("[data-take]");if(!b||mine)return;
+  current=F.find(x=>x.id===b.dataset.take);
+  $("#dt").textContent=current.t;$("#du").textContent=current.u?"Ça compte pour : "+current.u+".":"";
+  $("#nm").value=(ls.get("cine-name")||"");$("#ps").value="";$("#er").textContent="";
+  $("#persos").innerHTML=current.c.split(",").map(s=>`<button type="button" aria-pressed="false">${esc(s.trim())}</button>`).join("");
+  $("#dlg").showModal();($("#nm").value?$("#ps"):$("#nm")).focus()});
+$("#persos").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  document.querySelectorAll("#persos button").forEach(x=>x.setAttribute("aria-pressed",x===b));$("#ps").value=b.textContent});
+$("#ps").addEventListener("input",()=>{const v=$("#ps").value.trim();document.querySelectorAll("#persos button").forEach(x=>x.setAttribute("aria-pressed",x.textContent===v))});
+$("#cx").onclick=()=>$("#dlg").close();
+$("#f").addEventListener("submit",async e=>{e.preventDefault();
+  const name=$("#nm").value.trim();if(!name)return;
+  $("#ok").disabled=true;$("#er").textContent="";
+  try{
+    const code=newCode();const ok=await rpc("claim_film",{p_film:current.id,p_code:code});
+    if(!ok){$("#er").textContent="Trop tard, quelqu'un vient de le prendre. Choisis-en un autre.";await refresh()}
+    else{ls.set("cine-name",name);mine={id:current.id,t:current.t,name,perso:$("#ps").value.trim(),code};ls.set("cine-ticket",mine);
+      taken.add(current.id);$("#dlg").close();render();window.scrollTo({top:0,behavior:"smooth"})}
+  }catch(err){$("#er").textContent="Problème de connexion, réessaie dans un instant."}
+  $("#ok").disabled=false});
+$("#cx2").onclick=()=>$("#dlg2").close();
+$("#f2").addEventListener("submit",async e=>{e.preventDefault();$("#ok2").disabled=true;
+  try{await rpc("release_film",{p_code:mine.code});mine=null;ls.del("cine-ticket");$("#dlg2").close();await refresh();render()}
+  catch(err){$("#er2").textContent="Problème de connexion, réessaie dans un instant."}
+  $("#ok2").disabled=false});
+$("#haveCode").onclick=()=>{$("#cd").value="";$("#nm3").value=ls.get("cine-name")||"";$("#er3").textContent="";$("#dlg3").showModal();$("#cd").focus()};
+$("#cx3").onclick=()=>$("#dlg3").close();
+$("#f3").addEventListener("submit",async e=>{e.preventDefault();
+  let c=$("#cd").value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.length!==6){$("#er3").textContent="Le code fait 6 caractères.";return}
+  c=c.slice(0,3)+"-"+c.slice(3);
+  try{const id=await rpc("find_film",{p_code:c});const f=id&&F.find(x=>x.id===id);
+    if(!f){$("#er3").textContent="Ce code ne correspond à aucun film.";return}
+    const name=$("#nm3").value.trim();if(name)ls.set("cine-name",name);
+    mine={id:f.id,t:f.t,name,perso:"",code:c};ls.set("cine-ticket",mine);$("#dlg3").close();render()}
+  catch(err){$("#er3").textContent="Problème de connexion, réessaie dans un instant."}});
+
+(async()=>{
+  if(mine){try{const id=await rpc("find_film",{p_code:mine.code});if(id!==mine.id){mine=null;ls.del("cine-ticket")}}catch(e){}}
+  await refresh();render();
+  setInterval(()=>{if(!document.hidden)refresh()},10000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
+})();
+render();
+}
+</script>
+</body>
+</html>
