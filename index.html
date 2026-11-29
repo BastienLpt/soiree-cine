@@ -3,7 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Soirée ciné : choisis ton film</title>
+<title>Soirée ciné : l'anniversaire de Fanny</title>
+<meta name="description" content="Le 18 décembre à Montpellier. Réserve ton film et viens déguisé en un de ses personnages.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Soirée ciné : l'anniversaire de Fanny">
+<meta property="og:description" content="Le 18 décembre à Montpellier. Réserve ton film et viens déguisé en un de ses personnages.">
+<meta property="og:image" content="https://bastienlpt.github.io/soiree-cine/apercu.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#8e1120">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%238e1120'/%3E%3Crect x='12' y='20' width='40' height='26' rx='5' fill='%23ffc93c'/%3E%3Ccircle cx='12' cy='33' r='5' fill='%238e1120'/%3E%3Ccircle cx='52' cy='33' r='5' fill='%238e1120'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://image.tmdb.org">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Figtree:wght@400;600;800&display=swap">
 <style>
@@ -23,6 +32,24 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system
 @keyframes blink{50%{opacity:.45}}
 h1{font:400 clamp(38px,7vw,64px)/1.02 Anton,Impact,sans-serif;margin:0;text-wrap:balance}
 .sub{margin:10px 0 0;max-width:62ch;color:#ffe2d8}
+.event{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.event span{background:var(--pop);color:#2a1015;font-weight:800;font-size:14px;border-radius:99px;padding:6px 14px;white-space:nowrap}
+.event .cd{background:#fff5ec}
+.dice{min-height:46px;padding:0 16px;border-radius:12px;border:0;background:var(--pop);color:#2a1015;font-weight:800;display:flex;align-items:center;gap:8px}
+.t.pick{box-shadow:0 0 0 4px var(--pop),0 14px 30px rgba(80,10,20,.25);animation:wob .6s ease-out}
+@keyframes wob{30%{transform:scale(1.04) rotate(-1deg)}60%{transform:scale(.99) rotate(1deg)}}
+.tkbtns{display:flex;gap:8px;flex-wrap:wrap}
+.curtain{position:fixed;inset:0;z-index:50;pointer-events:none;display:flex}
+.curtain i{flex:1;background:repeating-linear-gradient(90deg,#7a0d1b 0 26px,#9b1526 26px 52px);box-shadow:inset 0 -40px 60px rgba(0,0,0,.35);transition:transform 1.1s cubic-bezier(.7,0,.3,1)}
+.curtain.open i:first-child{transform:translateX(-102%)}.curtain.open i:last-child{transform:translateX(102%)}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+.cal{min-height:40px;padding:0 14px;border-radius:99px;border:1.5px solid rgba(255,255,255,.5);background:transparent;color:#fff5ec;font-weight:700;font-size:14px}
+.calopts{display:flex;flex-direction:column;gap:10px}
+.calopts a,.calopts button{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;font-weight:800;text-decoration:none}
+.how{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;max-width:1000px}
+.how li{display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.1);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.4;color:#ffe2d8}
+.how b{flex:none;width:32px;height:32px;border-radius:50%;background:var(--pop);color:#2a1015;display:grid;place-items:center;font:400 18px/1 Anton,Impact,sans-serif}
+.how strong{color:#fff5ec}
 .rules{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
 .rules span{background:rgba(255,255,255,.14);border-radius:99px;padding:6px 14px;font-size:14px;font-weight:600}
 .rules button{background:none;border:0;color:#fff5ec;text-decoration:underline;font-weight:700;min-height:40px;padding:0 6px}
@@ -88,18 +115,27 @@ footer img{height:14px}
 </style>
 </head>
 <body>
+<div class="curtain" id="curtain" aria-hidden="true"><i></i><i></i></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
 <div class="demo" id="demo"></div>
 <header class="hero band">
   <div class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <h1>Soirée ciné : choisis ton film</h1>
-  <p class="sub">Choisis un film, et viens déguisé en un de ses personnages. Quand tu prends un film, il disparaît de la liste pour les autres.</p>
-  <div class="rules"><span>Un film par personne</span><span>Personne ne voit ton choix</span><span>Garde ton ticket</span><button id="haveCode">J'ai déjà un code</button></div>
+  <p class="event"><span>Vendredi 18 décembre</span><span>L'anniversaire de Fanny</span><span>Chez nous, à Montpellier</span><span class="cd" id="count"></span><button class="cal" id="calBtn" type="button">Ajouter à mon agenda</button></p>
+  <h1>Soirée ciné : réserve ton film</h1>
+  <p class="sub">C'est une soirée déguisée : pour l'anniversaire de Fanny, chacun vient habillé en personnage de film. Pour éviter les doublons, chaque film ne peut être pris qu'une fois, alors réserve le tien ici avant la soirée.</p>
+  <ol class="how">
+    <li><b>1</b><span><strong>Choisis un film</strong> dans la liste (une saga compte en entier).</span></li>
+    <li><b>2</b><span><strong>Réserve-le</strong> avec ton prénom et le perso que tu veux faire. Il disparaît pour les autres.</span></li>
+    <li><b>3</b><span><strong>Viens déguisé</strong> en ce perso le jour J. Garde ton ticket, personne d'autre ne connaît ton choix.</span></li>
+  </ol>
+  <div class="rules"><span>Un film par personne</span><span>Choix secret</span><button id="haveCode">J'ai déjà un code</button></div>
 </header>
 <div id="mine" class="mine" hidden></div>
 <div class="tools">
   <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
   <input id="q" type="search" placeholder="Rechercher un film ou un perso" aria-label="Rechercher un film ou un personnage"></div>
   <div class="chips" id="chips" role="group" aria-label="Filtrer par genre"></div>
+  <button class="dice" id="dice" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.3" fill="currentColor"/><circle cx="16" cy="16" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="16" cy="8" r="1.3" fill="currentColor"/><circle cx="8" cy="16" r="1.3" fill="currentColor"/></svg>Un film au hasard</button>
 </div>
 <main class="grid" id="grid" aria-live="polite"></main>
 <footer><a href="https://www.themoviedb.org" rel="noopener"><img src="tmdb.svg" alt="TMDB" onerror="this.remove()"></a><span>Affiches : ce site utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB.</span></footer>
@@ -131,6 +167,21 @@ footer img{height:14px}
   <div class="row"><button type="button" class="ghost" id="cx3">Annuler</button><button class="take" id="ok3">Retrouver</button></div>
 </form></dialog>
 
+<dialog id="dlg5"><form method="dialog">
+  <h2>Ajouter à mon agenda</h2>
+  <p>Vendredi 18 décembre, l'anniversaire de Fanny, à Montpellier.</p>
+  <div class="calopts">
+    <a class="take" id="gcal" href="#" target="_blank" rel="noopener">Google Agenda</a>
+    <button type="button" class="ghost" id="ics">iPhone, Outlook ou autre (fichier agenda)</button>
+  </div>
+  <div class="row"><button class="ghost">Fermer</button></div>
+</form></dialog>
+<dialog id="dlg4"><form method="dialog">
+  <h2>Ton ticket</h2>
+  <img id="tkimg" alt="Ton ticket de cinéma" style="width:100%;border-radius:10px">
+  <p>Sur téléphone, appuie longuement sur l'image pour l'enregistrer dans tes photos.</p>
+  <div class="row"><a class="ghost" id="tkdl" style="display:inline-flex;align-items:center;text-decoration:none">Télécharger</a><button class="take">Fermer</button></div>
+</form></dialog>
 <script>
 /* ====== À REMPLIR (voir le guide) ====== */
 const CONFIG = {
@@ -203,8 +254,6 @@ const F=[
 ["mamma-mia","Mamma Mia!","Culte & comédie","Donna, Sophie, les Dynamos","Les deux films","Mamma Mia!",2008],
 ["barbie","Barbie","Culte & comédie","Barbie, Ken","","Barbie",2023],
 ["top-gun","Top Gun","Culte & comédie","Maverick, Goose, Iceman, Rooster","Les deux films","Top Gun",1986],
-["prada","Le Diable s'habille en Prada","Culte & comédie","Miranda Priestly, Andy, Emily","Les deux films","The Devil Wears Prada",2006],
-["mean-girls","Mean Girls","Culte & comédie","Regina George, Cady, Gretchen, Karen","","Mean Girls",2004],
 ["bronzes","Les Bronzés","Culte & comédie","Jean-Claude Dusse, Gigi, Popeye, Jérôme","Tous les Bronzés","Les Bronzés font du ski",1979],
 ["oss-117","OSS 117","Culte & comédie","Hubert Bonisseur de La Bath, Larmina","Tous les films","OSS 117: Cairo, Nest of Spies",2006],
 ["visiteurs","Les Visiteurs","Culte & comédie","Godefroy de Montmirail, Jacquouille la Fripouille","Tous les films","Les Visiteurs",1993],
@@ -284,7 +333,8 @@ function renderMine(){
   box.innerHTML=`<div class="tk" role="region" aria-label="Ton ticket"><div class="main"><span class="lbl">Ton ticket pour la soirée</span><span class="film">${esc(mine.t)}</span>
   <span class="who">${esc(mine.name||"Toi")}${mine.perso?" en "+esc(mine.perso):", perso à choisir"}</span></div>
   <div class="side"><small>Code</small><span class="code">${esc(mine.code)}</span><small>Admit one</small></div></div>
-  <div class="tkrow"><span>Fais une capture de ton ticket. Avec le code, tu le retrouves sur n'importe quel appareil.</span><button class="ghost" id="chg">Changer de film</button></div>`;
+  <div class="tkrow"><span>Fais une capture de ton ticket. Avec le code, tu le retrouves sur n'importe quel appareil.</span><span class="tkbtns"><button class="take" id="dl">Enregistrer mon ticket</button><button class="ghost" id="chg">Changer de film</button></span></div>`;
+  $("#dl").onclick=saveTicket;
   $("#chg").onclick=()=>{$("#er2").textContent="";$("#dlg2").showModal()};
 }
 function render(){
@@ -314,7 +364,7 @@ $("#f").addEventListener("submit",async e=>{e.preventDefault();
     const code=newCode();const ok=await rpc("claim_film",{p_film:current.id,p_code:code});
     if(!ok){$("#er").textContent="Trop tard, quelqu'un vient de le prendre. Choisis-en un autre.";await refresh()}
     else{ls.set("cine-name",name);mine={id:current.id,t:current.t,name,perso:$("#ps").value.trim(),code};ls.set("cine-ticket",mine);
-      taken.add(current.id);$("#dlg").close();render();window.scrollTo({top:0,behavior:"smooth"})}
+      taken.add(current.id);$("#dlg").close();render();clap();confetti();window.scrollTo({top:0,behavior:"smooth"})}
   }catch(err){$("#er").textContent="Problème de connexion, réessaie dans un instant."}
   $("#ok").disabled=false});
 $("#cx2").onclick=()=>$("#dlg2").close();
@@ -332,6 +382,82 @@ $("#f3").addEventListener("submit",async e=>{e.preventDefault();
     const name=$("#nm3").value.trim();if(name)ls.set("cine-name",name);
     mine={id:f.id,t:f.t,name,perso:"",code:c};ls.set("cine-ticket",mine);$("#dlg3").close();render()}
   catch(err){$("#er3").textContent="Problème de connexion, réessaie dans un instant."}});
+
+/* ---- rideau ---- */
+(function(){const c=$("#curtain");if(matchMedia("(prefers-reduced-motion: reduce)").matches){c.remove();return}
+  setTimeout(()=>c.classList.add("open"),350);setTimeout(()=>c.remove(),1700)})();
+
+/* ---- confettis + clap ---- */
+function clap(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ac=new C();
+  const len=ac.sampleRate*.25,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<len;i++){const t=i/ac.sampleRate;d[i]=(Math.random()*2-1)*Math.exp(-t*38)*(t<.004?t/.004:1)}
+  const src=ac.createBufferSource();src.buffer=buf;const f=ac.createBiquadFilter();f.type="bandpass";f.frequency.value=1800;f.Q.value=.8;
+  const g=ac.createGain();g.gain.value=1.4;src.connect(f).connect(g).connect(ac.destination);src.start();setTimeout(()=>ac.close(),600)}catch(e){}}
+function confetti(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const cv=$("#confetti"),x=cv.getContext("2d"),dpr=Math.min(devicePixelRatio||1,2);
+  cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;x.scale(dpr,dpr);
+  const cols=["#ffc93c","#8e1120","#ff4f8b","#ffffff","#2ec4b6"];
+  const P=Array.from({length:160},()=>({x:innerWidth/2,y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*13-4,s:6+Math.random()*7,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[Math.floor(Math.random()*cols.length)]}));
+  let n=0;(function step(){x.clearRect(0,0,innerWidth,innerHeight);
+    for(const p of P){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}
+    if(++n<160)requestAnimationFrame(step);else x.clearRect(0,0,innerWidth,innerHeight)})();
+}
+
+/* ---- agenda ---- */
+const EV={t:"Soirée ciné : l'anniversaire de Fanny",d:"Soirée déguisée : viens habillé en personnage de ton film. "+location.href.split("#")[0],loc:"Montpellier"};
+$("#gcal").href="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(EV.t)+"&dates=20261218/20261219&location="+encodeURIComponent(EV.loc)+"&details="+encodeURIComponent(EV.d);
+$("#calBtn").onclick=()=>$("#dlg5").showModal();
+$("#ics").onclick=()=>{
+  const esc2=s=>s.replace(/[,;\\]/g,m=>"\\"+m);
+  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//soiree-cine//FR","BEGIN:VEVENT","UID:soiree-cine-fanny-20261218","DTSTAMP:20261129T120000Z",
+    "DTSTART;VALUE=DATE:20261218","DTEND;VALUE=DATE:20261219","SUMMARY:"+esc2(EV.t),"LOCATION:"+esc2(EV.loc),"DESCRIPTION:"+esc2(EV.d),"END:VEVENT","END:VCALENDAR"].join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download="soiree-cine-fanny.ics";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+};
+
+/* ---- compte à rebours ---- */
+(function(){const el=$("#count");const party=new Date(2026,11,18);const now=new Date();now.setHours(0,0,0,0);
+  const n=Math.round((party-now)/864e5);
+  el.textContent=n>1?`Dans ${n} jours`:n===1?"C'est demain !":n===0?"C'est ce soir !":"Merci d'être venus !"})();
+
+/* ---- film au hasard ---- */
+let lastPick=null;
+$("#dice").onclick=()=>{
+  let cards=[...document.querySelectorAll(".t")];
+  if(!cards.length){$("#q").value="";filter="Tous";document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.g==="Tous"));render();cards=[...document.querySelectorAll(".t")]}
+  if(!cards.length)return;
+  const pool=cards.length>1?cards.filter(c=>c!==lastPick):cards;
+  const c=pool[Math.floor(Math.random()*pool.length)];
+  document.querySelectorAll(".t.pick").forEach(x=>x.classList.remove("pick"));
+  void c.offsetWidth;c.classList.add("pick");lastPick=c;
+  c.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});
+};
+
+/* ---- ticket en image ---- */
+async function saveTicket(){
+  const W=1200,H=600,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
+  try{await Promise.all([document.fonts.load('80px Anton'),document.fonts.load('800 30px Figtree'),document.fonts.load('600 30px Figtree')])}catch(e){}
+  const A=s=>`${s}px Anton, Impact, sans-serif`,Fg=(w,s)=>`${w} ${s}px Figtree, Arial, sans-serif`;
+  x.fillStyle="#8e1120";x.fillRect(0,0,W,H);
+  const r=28,X=50,Y=50,TW=W-100,TH=H-100;
+  x.fillStyle="#ffc93c";x.beginPath();x.roundRect(X,Y,TW,TH,r);x.fill();
+  x.fillStyle="#8e1120";[[X+TW-260,Y],[X+TW-260,Y+TH]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,22,0,Math.PI*2);x.fill()});
+  x.strokeStyle="rgba(42,16,21,.4)";x.lineWidth=4;x.setLineDash([14,12]);x.beginPath();x.moveTo(X+TW-260,Y+30);x.lineTo(X+TW-260,Y+TH-30);x.stroke();x.setLineDash([]);
+  x.fillStyle="#2a1015";x.font=Fg(800,26);x.fillText("SOIRÉE CINÉ · L'ANNIVERSAIRE DE FANNY",X+50,Y+70);
+  let fs=96;const maxW=TW-360;x.font=A(fs);while(x.measureText(mine.t.toUpperCase()).width>maxW&&fs>48){fs-=4;x.font=A(fs)}
+  const words=mine.t.toUpperCase().split(" "),lines=[];let cur="";
+  for(const w of words){const t=cur?cur+" "+w:w;if(x.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t}lines.push(cur);
+  lines.slice(0,2).forEach((l,i)=>x.fillText(l,X+50,Y+170+i*fs*1.02));
+  const by=Y+170+Math.min(lines.length,2)*fs*1.02+10;
+  x.font=Fg(800,34);x.fillText((mine.name||"Toi")+(mine.perso?" en "+mine.perso:""),X+50,by,maxW);
+  x.font=Fg(600,26);x.fillStyle="rgba(42,16,21,.75)";x.fillText("Vendredi 18 décembre · Montpellier",X+50,Y+TH-50);
+  x.fillStyle="#2a1015";x.textAlign="center";const cx=X+TW-130;
+  x.font=Fg(800,22);x.fillText("CODE",cx,Y+TH/2-50);x.font=A(54);x.fillText(mine.code,cx,Y+TH/2+12);x.font=Fg(800,22);x.fillText("ADMIT ONE",cx,Y+TH/2+60);
+  const blob=await new Promise(res=>cv.toBlob(res,"image/png"));if(!blob)return;
+  const name="ticket-"+mine.id+".png",file=new File([blob],name,{type:"image/png"});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Mon ticket"});return}}catch(e){if(e&&e.name==="AbortError")return}
+  const url=URL.createObjectURL(blob);$("#tkimg").src=url;const a=$("#tkdl");a.href=url;a.download=name;$("#dlg4").showModal();
+}
 
 (async()=>{
   if(mine){try{const id=await rpc("find_film",{p_code:mine.code});if(id!==mine.id){mine=null;ls.del("cine-ticket")}}catch(e){}}
